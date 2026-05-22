@@ -9,9 +9,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:reset": "echo 'apply specs/003-supabase-vercel-migration/contracts/db-schema.sql via Supabase SQL Editor — see quickstart.md §1'"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.106.1",
     "next": "^15.1.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

@@ -40,9 +40,10 @@ Theme)로 화면 간 상태를 공유하며, (3) 디자인 토큰 CSS는 번들�
 | III. Simplicity & YAGNI | 백엔드 없음, 추가 추상화 없음 | PASS — 상태관리는 추가 의존성 없이 Context + useReducer. localStorage만. 비기능 보조 컨트롤은 정적 렌더. |
 | IV. Component Modularity | 화면/공유 컴포넌트 분리, store는 단일 타입드 API | PASS — `src/components/{login,main,calendar,stats}` + `src/components/shared`, store는 `src/lib/store/`에 순수 모듈로 단일화. |
 | V. Accessibility | 시맨틱 HTML·aria·키보드·포커스 | PASS — 프로토타입의 시맨틱 요소·aria-label을 보존, Enter 제출/`:focus-visible` 링 유지. |
+| VI. Deterministic & Pure Domain | `src/lib/store/*`가 React/DOM 비의존, 외부 시점·랜덤 금지, 순수함수, 모든 `localStorage` 접근이 `persistence.ts` 단일 모듈로 격리되는가 | PASS — `src/lib/store/`는 의도적으로 React 비의존 모듈로 설계됨. `dates.ts`는 `TODAY = 2026-05-15` 상수만 사용(ambient clock 호출 없음), `selectors.ts`·`reducer.ts`는 순수함수 계약, `persistence.ts`가 유일한 storage 접점이며 `TasksProvider`/`ThemeProvider` effect에서만 호출. |
 
 **Post-Design 재확인 (Phase 1 후)**: research.md·data-model.md·contracts/ 작성 후 재평가 —
-설계가 어떤 원칙도 위반하지 않음. 순수 모듈 경계(`src/lib/store/`)가 원칙 I·IV를
+설계가 어떤 원칙도 위반하지 않음. 순수 모듈 경계(`src/lib/store/`)가 원칙 I·IV·VI을
 구조적으로 강제하고, 계약 문서(store-api·routes)는 추가 추상화 없이 기존 동작만
 형식화함. **결과: PASS, 위반 없음.**
 

@@ -1,32 +1,33 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template) → 1.0.0
-Bump rationale: Initial ratification — first concrete constitution replacing the
-  unfilled template. MAJOR baseline.
+Version change: 1.0.0 → 1.1.0
+Bump rationale: MINOR — 새 원칙(VI. Deterministic & Pure Domain) 추가. 기존 원칙·
+  거버넌스 정의는 변경 없음. backward-compatible.
 
-Modified principles:
-  [PRINCIPLE_1_NAME] → I. Test-First (NON-NEGOTIABLE)
-  [PRINCIPLE_2_NAME] → II. Design Fidelity
-  [PRINCIPLE_3_NAME] → III. Simplicity & YAGNI
-  [PRINCIPLE_4_NAME] → IV. Component Modularity
-  [PRINCIPLE_5_NAME] → V. Accessibility
+Modified principles: none
 
-Added sections:
-  - Technology Constraints (was [SECTION_2_NAME])
-  - Development Workflow (was [SECTION_3_NAME])
+Added principles:
+  VI. Deterministic & Pure Domain
 
+Added sections: none
 Removed sections: none
 
 Templates requiring updates:
-  ✅ .specify/templates/plan-template.md — generic "Constitution Check" gate, no
-     edit needed; /speckit-plan fills it against these principles.
-  ✅ .specify/templates/spec-template.md — generic; tests are requested explicitly
-     in the spec to satisfy Principle I.
-  ✅ .specify/templates/tasks-template.md — generic; tests are non-optional for
-     this project per Principle I and will be requested in the spec.
+  ✅ .specify/templates/plan-template.md — Constitution Check 섹션이 generic
+     placeholder ("Gates determined based on constitution file"). 템플릿 자체는
+     변경 불필요. /speckit-plan 실행 시 새 원칙을 자동으로 게이트에 포함.
+  ✅ .specify/templates/spec-template.md — constitution/principle 참조 없음. 변경 불필요.
+  ✅ .specify/templates/tasks-template.md — constitution/principle 참조 없음. 변경 불필요.
+  ✅ .specify/templates/checklist-template.md — constitution/principle 참조 없음.
+     변경 불필요.
 
-Follow-up TODOs: none
+Follow-up TODOs:
+  ⚠ specs/001-todo-app/plan.md — Constitution Check 표(현재 I~V 5행)에 "VI.
+    Deterministic & Pure Domain" 행을 수동 추가하거나 `/speckit-analyze` 실행해
+    spec/plan/tasks 일관성 재점검 권장. 새 원칙이 이미 plan의 Structure Decision
+    (`src/lib/store/`를 "React 비의존 순수 모듈"로 분리)으로 충족되고 있어, 표
+    재작성만으로 PASS 처리 가능.
 -->
 
 # demodev Tasks Constitution
@@ -114,6 +115,40 @@ The production build MUST be at least as accessible as the prototype.
 Rationale: the prototype already encodes these affordances; regressing them in the
 "real" build would be a downgrade, not a port.
 
+### VI. Deterministic & Pure Domain
+
+The domain layer under `src/lib/store/` MUST be a React-free, DOM-free, pure
+module set. This is the structural guarantee that makes Principle I (Test-First)
+and Principle IV (Component Modularity) cheap to honour over the life of the
+project; without it, "pure" tests silently slide into RTL mounts and the unit
+suite becomes useless.
+
+- **Framework-free**: modules in `src/lib/store/` MUST NOT import from `react`,
+  `react-dom`, `next/*`, or any DOM/browser global. They are imported by the
+  Node unit suite (`tests/unit/`) without a jsdom environment.
+- **No ambient time or randomness**: do NOT call `Date.now()`, `new Date()`
+  (with no argument), `performance.now()`, `Math.random()`, or any other
+  ambient clock/entropy source inside domain modules. The only acceptable
+  "now" is the fixed `TODAY = 2026-05-15` constant (or a value passed in as
+  an argument). Tests MUST be able to assert exact outputs without freezing
+  the clock at the test layer.
+- **Pure functions**: selectors and the reducer MUST be pure — same input →
+  same output, no mutation of inputs (including nested arrays/objects), no
+  I/O, no console writes, no storage access. Build new objects/arrays;
+  never `push`/`splice`/assign onto inputs.
+- **Isolated side effects**: all `localStorage` (and any future I/O) MUST live
+  in `src/lib/store/persistence.ts` and be invoked only by `TasksProvider` /
+  `ThemeProvider` effects — never by selectors, reducers, or date helpers.
+- **Single ID source**: id generation, if introduced, MUST be injectable
+  (passed in by the caller) so reducer outputs remain deterministic under test.
+
+Rationale: the moment a domain module reads ambient time or storage, the unit
+test must mock the global — and mocks rot. Worse, the test passes today and
+fails next year because "today" moved. Pinning the clock as a value, keeping
+storage in one named module, and forbidding mutation gives the unit suite
+mechanical, year-after-year stability — which is exactly what makes
+Red-Green-Refactor sustainable for a codebase with no backend safety net.
+
 ## Technology Constraints
 
 - **Framework**: Next.js (App Router).
@@ -156,4 +191,4 @@ Rationale: the prototype already encodes these affordances; regressing them in t
   principles; any complexity that violates a principle MUST be justified in the
   plan's Complexity Tracking table or removed.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-15
+**Version**: 1.1.0 | **Ratified**: 2026-05-15 | **Last Amended**: 2026-05-22
